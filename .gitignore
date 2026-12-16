@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv/
+.venv-twilio/
+.runtime/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.DS_Store
+chunks/
+recordings/
+voice_output/

@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>Call desk · Phoney</title>
+  <style>
+    /* NCF web palette: https://www.ncf.edu/wp-content/themes/primary/assets/css/index.css */
+    :root{--brand:#041e42;--brand-hover:#003087;--brand-strong:#041e42;--brand-soft:#fff;--brand-softer:#fff;--brand-border:#cbd6e5;--accent:#b3a369;--accent-soft:#fff;--focus:#003087;--ink:#041e42;--muted:#5c6879;--paper:#fff;--line:#dfe5ed;--red:#aa4238;--red-light:#fff0ed;--radius:10px;--nav-width:216px;--workspace-content-width:1040px}
+    *{box-sizing:border-box}body{display:grid;grid-template-columns:var(--nav-width) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;overflow:hidden;margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default}a{color:var(--brand)}[hidden]{display:none!important}h1,h2,h3,p{margin:0}
+    button:focus-visible,a:focus-visible,input:focus-visible,audio:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+    .app-nav{grid-column:1;grid-row:1/-1;display:flex;flex-direction:column;gap:29px;min-height:0;overflow:auto;border-right:1px solid var(--line);background:var(--paper);padding:22px 12px}
+    .brand{display:flex;align-items:center;gap:10px;padding:0 8px}.brand-mark{width:33px;height:33px;flex:none;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;letter-spacing:-.5px}.brand-name{font-size:12px;font-weight:700;line-height:1.5}.brand-sub{font-size:10px;color:var(--muted);margin-top:2px}
+    .nav-links{display:flex;flex-direction:column;gap:4px}.nav-link{display:flex;align-items:center;gap:11px;min-height:42px;width:100%;padding:10px 12px;border:0;border-radius:7px;background:transparent;text-align:left;color:var(--muted);font-size:13px;font-weight:550}.app-nav .nav-link{color:var(--brand)}.app-nav :focus-visible{outline-color:var(--focus)}.nav-link svg{width:18px;height:18px;flex:none}.nav-link:hover{background:var(--paper);color:var(--brand-hover);text-decoration:underline;text-underline-offset:3px}.app-nav .nav-link[aria-current="page"]{color:var(--brand);background:var(--paper);box-shadow:inset 3px 0 var(--accent);font-weight:700}
+    .topbar{grid-column:2;grid-row:1;height:66px;display:flex;align-items:center;gap:20px;padding:0 28px;border-bottom:1px solid var(--line);background:#fff}.search-box{position:relative;width:min(460px,100%)}.search-box svg{position:absolute;left:12px;top:12px;width:16px;height:16px;color:var(--muted)}.search-box input{display:block;width:100%;height:40px;border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:0 14px 0 37px;color:var(--muted);opacity:1}.search-box input::placeholder{color:var(--muted);opacity:1}
+    main{grid-column:2;grid-row:2;width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0}.page-heading{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 28px 10px}.page-heading-copy{min-width:0}.page-heading-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.page-heading h1{font-size:23px;font-weight:700;letter-spacing:-.6px}#dashboard-view{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;padding:0}
+    .banner{flex:none;padding:10px 13px;border-radius:7px;background:#fff4df;color:#74541a;font-size:12px;margin:0 28px 12px;border:1px solid #e9d8b1}.banner[data-tone="bad"]{background:var(--red-light);color:var(--red);border-color:#f1d2cc}
+    .calls-tabs{max-width:var(--workspace-content-width);display:flex;gap:28px;margin:0 28px;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}.calls-tabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);padding:10px 0;white-space:nowrap;font-size:13px;margin-bottom:-1px}.calls-tabs button[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand);font-weight:650}.tab-count{font-size:10px;margin-left:6px;padding:2px 5px;background:var(--paper);border-radius:4px;color:var(--muted)}
+    .collection-scroller{flex:1;min-height:0;overflow:auto;padding:18px 28px 20px}.collection-scroller>[role="tabpanel"]{max-width:var(--workspace-content-width)}.table-heading,.call-option{display:grid;grid-template-columns:180px 145px minmax(0,1fr) 16px;gap:14px;align-items:center}.table-heading{font-size:11px;color:var(--muted);border-bottom:1px solid var(--line);padding:9px 12px}.call-option{width:100%;min-height:70px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff;text-align:left;padding:16px 12px;color:var(--ink)}.call-option:hover{background:var(--brand-softer)}.call-option[aria-current="true"]{background:var(--paper);box-shadow:inset 3px 0 var(--accent)}.call-title{min-width:0;font-size:13px;font-weight:650;overflow-wrap:anywhere}.call-phone{display:block;margin-top:3px;font-size:11px;font-weight:400;color:var(--muted)}.call-summary-preview{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.5;color:var(--muted);overflow:hidden;overflow-wrap:anywhere}.call-time{font-size:11px;color:var(--muted)}.call-started,.call-duration{display:block}.call-duration{margin-top:3px;font-size:10px;color:#8894a2}.call-arrow{font-size:19px;color:#98a4b0}.collection-empty{padding:36px 12px;color:var(--muted);font-size:13px}.page-caption{font-size:12px;color:var(--muted);margin-top:4px}.live-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 28px 12px;padding:9px 12px;border:1px solid var(--brand-border);border-radius:7px;background:var(--brand-soft);font-size:12px}.text-button{border:0;background:none;color:var(--brand);font-size:12px;padding:5px 0}.call-breadcrumbs{flex:none;padding:0 28px 8px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.6}.call-breadcrumbs ol{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;list-style:none;margin:0;padding:0}.call-breadcrumbs li{display:flex;align-items:center;gap:10px;min-width:0}.call-breadcrumbs a{color:var(--brand);text-decoration:none;border-radius:3px}.call-breadcrumbs a:hover{text-decoration:underline}.call-breadcrumbs .breadcrumb-separator{color:#a1aab5}.call-breadcrumbs [aria-current="page"]{color:var(--muted)}
+    .transcript-card{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;background:#fff}.card-heading{padding:12px 0}.card-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.card-title:has(> :not([hidden])){margin-bottom:8px}.badge{display:inline-flex;font-size:10px;font-weight:650;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:3px 7px}.badge[data-tone="bad"]{color:var(--red);background:var(--red-light)}.badge[data-tone="neutral"]{color:var(--muted);background:var(--paper)}.voicemail-note{font-size:12px;color:var(--muted);margin-top:10px}
+    .exports{display:flex;gap:5px;flex:none}.export{font-size:10px;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--muted);text-decoration:none;font-weight:650}.export:hover{color:var(--brand);background:var(--brand-softer)}.export[aria-disabled="true"]{pointer-events:none;opacity:.4}
+    .summary-panel{margin-top:0}.summary-text{font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-width:860px}.summary-text[data-empty="true"]{color:var(--muted)}.track-error{margin-top:7px;font-size:11px;color:var(--red);overflow-wrap:anywhere}
+    .caller-ai-badge{display:inline-flex;align-items:center;flex:none;max-width:100%;padding:3px 7px;border-radius:5px;background:#fff1f2;color:#d51b27;font-size:11px;line-height:1.5;font-weight:650}
+    .segment-ai-marker,.call-ai-marker{display:inline-flex;align-items:center;flex:none;color:#d51b27}.segment-ai-marker svg,.call-ai-marker svg{width:14px;height:14px}.call-ai-marker{margin-left:6px;vertical-align:-2px}
+    .transcript-toolbar{flex:none;display:flex;align-items:center;padding:0 0 10px;color:var(--muted);font-size:10px}.live-label{letter-spacing:.9px;text-transform:uppercase;font-weight:650}.transcript{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 28px 24px;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#cbd4dc transparent}
+    .messages{display:flex;flex-direction:column;gap:7px}.message{display:grid;grid-template-columns:39px minmax(0,1fr);gap:10px;border-radius:6px;padding:4px 8px;margin:0 -8px;border-left:3px solid transparent}.timestamp{font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8a97a4;padding-top:2px;font-variant-numeric:tabular-nums}.message-meta{display:flex;align-items:center;gap:8px;margin-bottom:2px}.speaker{font-size:10px;color:var(--brand);font-weight:750}.message[data-track="outbound"] .speaker{color:#73612b}.confidence{font-size:9px;color:#94a0ad}.message-text{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;max-width:860px}.interim .message-text{color:#8995a2}.interim .speaker{color:var(--muted)}.interim-label{font-size:9px;background:var(--brand-soft);color:var(--muted);padding:2px 5px;border-radius:4px}.message.playing-line{background:var(--brand-soft);border-left-color:var(--brand)}.message[data-track="outbound"].playing-line{background:var(--accent-soft);border-left-color:var(--accent)}
+    .message.ai-detected{background:#ffe4e6;border-radius:8px}
+    .message.ai-detected.playing-line{background:#b91c1c;border-left-color:transparent;color:#fff}
+    .message.ai-detected.playing-line :is(.timestamp,.speaker,.confidence,.segment-ai-marker,.message-text){color:#fff}
+    .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;min-height:180px;padding:20px}.empty-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--brand-soft);color:var(--brand);margin-bottom:14px}.empty h2{font-size:16px;font-weight:650;margin-bottom:7px}.empty p{font-size:12px;color:var(--muted);max-width:305px;line-height:1.7}.empty svg{width:23px;height:23px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .audio-panel{grid-column:2;grid-row:3;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center;position:relative;z-index:20;background:var(--paper);border-top:1px solid var(--line);padding:18px 64px 12px 28px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.audio-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:12px;align-items:center}.audio-panel audio{display:block;width:100%;min-width:0;height:40px}.audio-download{display:grid;place-items:center;width:40px;height:40px;color:var(--muted);border:1px solid var(--line);border-radius:50%;text-decoration:none}.audio-download:hover{color:var(--brand);background:var(--brand-soft)}.audio-download svg{width:18px;height:18px}.audio-status{max-width:1100px;margin:0 auto;font-size:12px;color:var(--muted)}.audio-status:not([hidden]){padding:8px 0}.audio-status[data-tone="bad"]{color:var(--red)}
+    .audio-content{min-width:0}.audio-close{position:absolute;top:4px;right:10px;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--muted)}.audio-close:hover{color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}.audio-close svg{width:18px;height:18px}.audio-reopen{font-size:11px}
+    .audio-return{display:block;max-width:1100px;margin:0 auto 6px;border:0;background:none;color:var(--brand);font-size:11px;padding:0;text-align:left}
+    .workspace-page{flex:1;min-height:0;overflow:auto;padding:0 28px 28px}.placeholder-panel{max-width:780px;border-top:1px solid var(--line);padding:24px 0}.placeholder-heading{display:flex;align-items:center;gap:12px;margin-bottom:10px}.placeholder-heading h2{font-size:16px;font-weight:650}.planned{font-size:10px;color:var(--muted);background:var(--paper);border-radius:4px;padding:3px 7px}.placeholder-panel p{max-width:560px;font-size:13px;line-height:1.7;color:var(--muted)}.shortcut-list{margin:23px 0 16px;max-width:560px}.shortcut-list div{display:grid;grid-template-columns:42px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line);align-items:center}.shortcut-list dd{margin:0;font-size:13px}.shortcut-list kbd{display:inline-block;padding:3px 7px;border:1px solid #dce2e9;border-radius:5px;background:var(--paper);font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+    @media(max-width:1100px){:root{--nav-width:184px}.brand-name{font-size:11px}.topbar{padding:0 20px}.page-heading{padding:20px 20px 10px}.workspace-page{padding:0 20px 20px}.collection-scroller{padding:15px 20px 20px}.calls-tabs{margin:0 20px}.table-heading,.call-option{grid-template-columns:160px 130px minmax(0,1fr) 12px;gap:12px}.transcript{padding:0 20px 22px}.call-breadcrumbs{padding:0 20px 8px}.banner,.live-notice{margin-left:20px;margin-right:20px}}
+    @media(max-width:900px){:root{--nav-width:160px}.app-nav{padding:19px 9px}.brand{gap:8px;padding:0 5px}.brand-mark{width:29px;height:29px;font-size:10px}.brand-sub{display:none}.nav-link{padding:10px;gap:9px}.table-heading,.call-option{grid-template-columns:140px 120px minmax(0,1fr) 12px}}
+    .analysis-recovery{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--muted)}.analysis-recovery[data-tone="bad"]{color:var(--red)}.analysis-recovery button{font-size:11px}
+    @media(max-width:700px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}.app-nav{grid-column:1;grid-row:2;padding:6px 14px;border-right:0;border-bottom:1px solid var(--line);background:var(--paper);overflow:visible}.brand{display:none}.nav-links{flex-direction:row;gap:5px}.nav-link{justify-content:center;min-height:38px;padding:8px 13px;font-size:12px;width:auto;flex:1}.nav-link svg{width:16px;height:16px}.topbar{grid-column:1;grid-row:1;height:60px;padding:0 16px}.search-box{width:100%}main{grid-column:1;grid-row:3}.page-heading{padding:16px 16px 8px;gap:12px}.page-heading h1{font-size:21px}.calls-tabs{margin:0 16px;gap:24px}.collection-scroller{padding:10px 16px 18px}.table-heading{display:none}.call-option{grid-template-columns:minmax(0,1fr) auto 12px;gap:4px 10px;padding:15px 5px}.call-title{grid-column:1;grid-row:1;font-size:12px}.call-summary-preview{grid-column:1/3;grid-row:2;font-size:11px}.call-time{grid-column:2;grid-row:1;font-size:10px}.call-phone,.call-duration{font-size:10px}.call-arrow{grid-column:3;grid-row:1/3}.call-breadcrumbs{padding:0 16px 8px;font-size:11px}.transcript{padding:0 16px 20px}.card-heading{padding:10px 0}.message{grid-template-columns:34px minmax(0,1fr);gap:8px}.message-text{font-size:13px}.workspace-page{padding:0 16px 20px}.banner,.live-notice{margin-left:16px;margin-right:16px}.audio-panel{grid-column:1;grid-row:4}}
+    @media(max-width:700px){.audio-panel{padding:16px 50px calc(10px + env(safe-area-inset-bottom)) 12px}.audio-close{top:2px;right:4px}.audio-inner{gap:8px}.audio-status{font-size:11px}.audio-return{font-size:10px}}
+    .team-brand{display:block;width:160px;max-width:calc(100% - 16px);padding:0;margin:0 8px;line-height:0;border-radius:4px}.team-brand img,.team-brand-mobile img{display:block;width:100%;height:auto}.team-brand-mobile{display:none}.topbar .search-box{min-width:0;flex:0 1 460px}.nav-team{margin-top:auto;flex:none;text-decoration:none;font-size:12px}.nav-team em{font-weight:inherit}.nav-team svg{width:19px;height:19px}
+    @media(max-width:700px){.app-nav .team-brand{display:none}.topbar{gap:18px}.team-brand-mobile{display:block;flex:none;width:132px;line-height:0}.topbar .search-box{flex:1 1 auto}.search-box input{padding-right:8px}.app-nav{gap:4px}.nav-team{align-self:flex-start;margin-top:0;width:auto;min-height:34px;padding:6px 12px;font-size:11px}.audio-panel{gap:8px}}
+    @media(max-width:360px){.team-brand-mobile{width:120px}.topbar{gap:12px;padding:0 12px}}
+    .history-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 12px}.history-controls button{border:1px solid var(--line);border-radius:6px;padding:9px 13px;background:#fff;color:var(--brand);font-size:12px;font-weight:600}.history-controls button:disabled{opacity:.6;cursor:default}.history-status{font-size:12px;line-height:1.5;color:var(--muted)}.crm-history-controls{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:18px}
+    .team-content{width:100%;max-width:960px;margin:0 auto;padding-top:16px}.team-artwork{width:100%;aspect-ratio:3/2;max-height:calc(100dvh - 230px);min-height:160px;background:url('/assets/shellhacks-2026.webp') center/contain no-repeat}.team-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 32px;list-style:none;margin:16px 0 0;padding:0}.team-member h3{font-size:17px;font-weight:500}.resume-link{display:inline-flex;align-items:center;min-height:44px;color:var(--brand-hover);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.resume-link:hover{color:var(--brand)}.resume-link:focus-visible{outline-color:var(--brand-hover)}
+    @media(max-width:540px){.team-list{column-gap:24px;margin-top:8px}.team-member h3{font-size:16px}}
+    @media(prefers-reduced-motion:reduce){.transcript{scroll-behavior:auto}}
+    #header-actions{display:flex;align-items:center;flex:none;margin-left:auto}.topbar{position:relative;z-index:30}
+    @media(max-width:700px){.topbar{height:auto;min-height:94px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:10px 16px}.team-brand-mobile{grid-column:1;grid-row:1}.topbar .search-box{grid-column:1/-1;grid-row:2;width:100%;max-width:none}.search-box input{height:34px}.search-box svg{top:9px}#header-actions{grid-column:2;grid-row:1}}
+  </style>
+  <link rel="stylesheet" href="/assets/dashboard-crm.css">
+  <link rel="stylesheet" href="/assets/dashboard-toolbar.css">
+  <link rel="stylesheet" href="/assets/dashboard-agents.css">
+  <link rel="stylesheet" href="/assets/dashboard-dialer.css">
+</head>
+<body>
+  <aside class="app-nav" aria-label="Workspace navigation">
+    <a id="team-brand" class="brand team-brand" href="#team" aria-label="Phoney — team résumés"><img src="/assets/hacking-banyons.svg" width="160" height="36" alt="Phoney"></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <button id="nav-calls" class="nav-link" type="button" aria-current="page" aria-controls="dashboard-view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2-2-5Z"/></svg><span>Calls</span></button>
+      <button id="nav-contacts" class="nav-link" type="button" aria-controls="contacts-view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3"/><path d="M4 20v-2a6 6 0 0 1 12 0v2H4ZM18 5h3m-3 5h3m-3 5h3"/></svg><span>Contacts</span></button>
+      <button id="nav-agents" class="nav-link" type="button" aria-controls="agents-view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6M1 11v5m22-5v5"/></svg><span>Agents</span></button>
+    </nav>
+    <a id="team-footer" class="nav-link nav-team" href="#team" aria-label="The Hacking Banyons — team résumés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 5 5-5 5m8 1h7"/></svg><em>The Hacking Banyons</em></a>
+  </aside>
+  <header class="topbar">
+    <a id="team-brand-mobile" class="team-brand-mobile" href="#team" aria-label="Phoney — team résumés"><img src="/assets/hacking-banyons.svg" width="160" height="36" alt="Phoney"></a>
+    <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="global-search" type="search" placeholder="Search" aria-label="Search (coming soon)" title="Search is coming soon" disabled></div>
+    <div id="header-actions" aria-label="Workspace actions"></div>
+    <div id="connection" class="sr-only" role="status" aria-label="Connecting"></div>
+  </header>
+  <main>
+    <div id="page-heading" class="page-heading"><div class="page-heading-copy"><div class="page-heading-title"><h1 id="page-title" tabindex="-1">Calls</h1><span id="caller-ai-badge" class="caller-ai-badge" role="status" aria-atomic="true" hidden></span></div><p id="page-caption" class="page-caption" hidden></p><div id="analysis-recovery" class="analysis-recovery" hidden><span id="analysis-status" role="status"></span><button id="analysis-retry" class="text-button" type="button" hidden>Retry analysis</button></div></div><div id="call-exports" class="exports" hidden aria-label="Export selected call"><a id="export-txt" class="export" aria-disabled="true" tabindex="-1">TXT <span aria-hidden="true">↓</span></a><a id="export-json" class="export" aria-disabled="true" tabindex="-1">JSON <span aria-hidden="true">↓</span></a></div></div>
+    <div id="live-call-notice" class="live-notice" hidden><span id="live-call-text" role="status"></span><button id="live-call-open" class="text-button" type="button">Open live call →</button></div>
+    <section id="dashboard-view" aria-labelledby="desk-heading">
+      <h2 id="desk-heading" class="sr-only">Call desk</h2>
+      <div id="banner" class="banner" role="status" hidden></div>
+      <div id="storage-warning" class="banner" data-tone="bad" role="status" hidden></div>
+      <div id="voicemail-warning" class="banner" data-tone="bad" role="status" hidden></div>
+      <div id="recording-warning" class="banner" data-tone="bad" role="status" hidden></div>
+      <div id="detection-warning" class="banner" data-tone="bad" role="status" hidden></div>
+      <nav id="call-breadcrumbs" class="call-breadcrumbs" aria-label="Call navigation" hidden>
+        <ol><li><a id="breadcrumb-calls" href="#calls/recent">Calls</a></li><li><span class="breadcrumb-separator" aria-hidden="true">/</span><a id="breadcrumb-caller" hidden></a><span id="breadcrumb-caller-label"></span></li><li id="breadcrumb-date-item"><span class="breadcrumb-separator" aria-hidden="true">/</span><span id="breadcrumb-date" aria-current="page"></span></li></ol>
+      </nav>
+      <div id="calls-tabs" class="calls-tabs" role="tablist" aria-label="Call collections">
+        <button id="tab-recent" type="button" role="tab" aria-selected="true" aria-controls="recent-panel">Recent calls <span id="recent-count" class="tab-count">0</span></button>
+        <button id="tab-voicemail" type="button" role="tab" aria-selected="false" aria-controls="voicemail-panel" tabindex="-1">Voicemail <span id="voicemail-count" class="tab-count">0</span></button>
+      </div>
+      <div id="collection-scroller" class="collection-scroller">
+        <section id="recent-panel" role="tabpanel" aria-labelledby="tab-recent"><div class="table-heading" aria-hidden="true"><span>Caller</span><span>Time</span><span>Summary</span><span></span></div><div id="call-list" class="call-list"></div><p id="sidebar-empty" class="collection-empty">No recent calls yet.</p></section>
+        <section id="voicemail-panel" role="tabpanel" aria-labelledby="tab-voicemail" hidden><div class="table-heading" aria-hidden="true"><span>Caller</span><span>Time</span><span>Summary</span><span></span></div><div id="voicemail-list" class="call-list"></div><p id="voicemail-empty" class="collection-empty">No voicemail yet.</p></section>
+        <div id="history-controls" class="history-controls" hidden><button id="history-load-more" type="button">Load older calls</button><p id="history-status" class="history-status" role="status" aria-live="polite"></p></div>
+      </div>
+      <section id="calls-detail" class="transcript-card" aria-labelledby="transcript-title" hidden>
+        <div id="transcript" class="transcript" tabindex="0" aria-label="Call transcript">
+          <div class="card-heading">
+            <h2 id="transcript-title" class="sr-only">Waiting for a call</h2><div class="card-title"><span id="voicemail-badge" class="badge" data-tone="neutral" hidden></span><button id="audio-reopen" class="text-button audio-reopen" type="button" aria-controls="audio-panel" hidden>Show player</button></div>
+            <section id="summary-panel" class="summary-panel" aria-labelledby="summary-heading"><h3 id="summary-heading" class="sr-only">Summary</h3><p id="call-summary" class="summary-text" data-empty="true">No summary yet.</p></section>
+            <p id="voicemail-detail" class="voicemail-note" hidden></p><a id="voicemail-extra-audio" class="voicemail-note" hidden download>Additional message recording (WAV) ↓</a><p id="session-storage-warning" class="track-error" role="status" hidden></p>
+          </div>
+          <div class="transcript-toolbar"><span class="live-label">Transcript</span></div>
+            <div id="empty" class="empty"><div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"></path></svg></div><h2 id="empty-title">Ready when you are.</h2><p id="empty-description">When a call connects, its transcript will appear here. The view updates automatically.</p></div>
+            <div id="messages" class="messages" hidden></div>
+          </div>
+      </section>
+
+    </section>
+    <section id="contacts-view" class="workspace-page" aria-label="Contacts" hidden>
+      <div class="placeholder-panel"><div class="placeholder-heading"><h2>Contact list</h2><span class="planned">Planned</span></div><p>A shared place for caller names, phone numbers, and outbound contacts. Contacts aren’t connected yet.</p></div>
+    </section>
+    <section id="agents-view" class="workspace-page" aria-label="Agents" data-agent-workspace="managed" hidden>
+      <p class="agent-loading" role="status">Loading agents…</p>
+    </section>
+    <section id="team-view" class="workspace-page" aria-label="Team résumés" tabindex="-1" hidden>
+      <div class="team-content">
+        <div class="team-artwork" role="img" aria-label="ShellHacks ’26 — Florida’s largest hackathon — The Hacking Banyans"></div>
+        <ul class="team-list" aria-label="Team resumes">
+          <li class="team-member"><h3><a class="resume-link" href="/resumes/james-liu.pdf" download="james-liu.pdf" aria-label="Download James Liu’s resume PDF">James Liu</a></h3></li>
+          <li class="team-member"><h3><a class="resume-link" href="/resumes/gerry-jones.pdf" download="gerry-jones.pdf" aria-label="Download Gerry Jones’s resume PDF">Gerry Jones</a></h3></li>
+          <li class="team-member"><h3><a class="resume-link" href="/resumes/muhammed-altindal.pdf" download="muhammed-altindal.pdf" aria-label="Download Muhammed Altindal’s resume PDF">Muhammed Altindal</a></h3></li>
+          <li class="team-member"><h3><a class="resume-link" href="/resumes/shane-mccarthy.pdf" download="shane-mccarthy.pdf" aria-label="Download Shane McCarthy’s resume PDF">Shane McCarthy</a></h3></li>
+        </ul>
+      </div>
+    </section>
+    <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  </main>
+  <section id="audio-panel" class="audio-panel" aria-label="Call playback" hidden>
+    <button id="audio-close" class="audio-close" type="button" aria-controls="audio-panel" aria-label="Close audio player" title="Close audio player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    <div class="audio-content">
+    <button id="audio-return" class="audio-return" type="button" hidden>Return to call →</button>
+    <div class="audio-inner">
+      <audio id="call-audio" controls preload="none" aria-label="Play selected call recording" aria-describedby="audio-status" hidden></audio>
+      <a id="audio-download" class="audio-download" aria-label="Download WAV" title="Download WAV" aria-disabled="true" tabindex="-1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"></path></svg></a>
+    </div>
+    <p id="audio-status" class="audio-status" role="status" hidden></p>
+    </div>
+  </section>
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const trackNames = {inbound: "Caller", outbound: "New College"};
+    const state = {page: "calls", collection: "recent", detail: false, callerFilter: "", sessions: [], listScroll: {recent: 0, voicemail: 0}, selectedSession: null, snapshot: null, selected: null, manualSelection: false, latestLive: null, pendingLive: null, playbackPinned: null, timer: null,
+      controller: null, polling: false, paused: false, renderKey: "", listKey: "",
+      voicemailKey: "", refreshRequested: false, audioCall: null, audioTrack: "combined",
+      audioUrl: "", audioPhase: "idle", audioSession: null, audioDismissed: false, highlightEnabled: false,
+      transcriptRows: [], renderedCall: null, detectionKey: "", snapshotCaller: "", snapshotCollection: "recent", selectedLoading: false,
+      historyCache: new Map(), historyByCaller: new Map(), analysisRetries: new Map()};
+    const callSidPattern = /^CA[0-9a-fA-F]{32}$/;
+    const audioTracks = {combined: "Call audio"};
+    const endedStatuses = new Set(["completed", "ended", "closed", "failed", "error", "stopped", "disabled", "absent", "partial"]);
+    const voicemailLabels = {awaiting: "Awaiting recording", recording: "Recording", processing: "Unconfirmed recording",
+      completed: "Recorded", absent: "No recording", failed: "Recording failed"};
+    const voicemailDescriptions = {
+      awaiting: "Voicemail mode started; Twilio has not confirmed a recording.",
+      recording: "Twilio is recording a voicemail.",
+      processing: "Awaiting recording confirmation from Twilio. A saved message has not been confirmed.",
+      completed: "Twilio confirmed the voicemail recording.",
+      absent: "Twilio reported that no voicemail recording is available.",
+      failed: "The voicemail recording failed."
+    };
+
+    const pages = {calls: "dashboard-view", contacts: "contacts-view", agents: "agents-view", team: "team-view"};
+    const pageTitles = {calls: "Calls", contacts: "Contacts", agents: "Agents", team: "New College"};
+    function normalizeCaller(value) {
+      const number = text(value).trim().replace(/[\s().-]/g, "");
+      return /^\+[1-9]\d{7,14}$/.test(number) ? number : "";
+    }
+    function collectionSessions(collection = state.collection) {
+      return state.sessions.filter(session => Boolean(session.voicemail) === (collection === "voicemail")
+        && (!state.callerFilter || normalizeCaller(callerNumber(session)) === state.callerFilter));
+    }
+    function callerRoute(caller, collection = state.collection) {
+      return `#calls/${collection}?caller=${encodeURIComponent(caller)}`;
+    }
+    function renderCollections() {
+      renderCallList(collectionSessions("recent"));
+      renderVoicemails(collectionSessions("voicemail"));
+      const counts = state.snapshot?.history?.counts;
+      if (counts && state.snapshotCaller === state.callerFilter) {
+        for (const name of ["recent", "voicemail"]) if (Number.isInteger(counts[name])) $(name + "-count").textContent = String(counts[name]);
+      }
+      renderHistoryControls();
+    }
+    function visibleDetail() { return state.page === "calls" && state.detail; }
+    function pageFocusTarget() { return $(state.page === "team" ? "team-view" : "page-title"); }
+    function saveRoute(replace = false) {
+      const hash = state.page === "calls"
+        ? `#calls/${state.collection}${state.detail && state.selected ? "/" + state.selected : ""}${state.callerFilter ? "?caller=" + encodeURIComponent(state.callerFilter) : ""}` : "#" + state.page;
+      if (window.location.hash !== hash) window.history[replace ? "replaceState" : "pushState"](null, "", hash);
+    }
+    function readRoute() {
+      const [path, query = ""] = window.location.hash.slice(1).split("?");
+      const parts = path.split("/");
+      const page = Object.hasOwn(pages, parts[0]) ? parts[0] : "calls";
+      return {page, collection: parts[1] === "voicemail" ? "voicemail" : "recent",
+        caller: page === "calls" ? normalizeCaller(new URLSearchParams(query).get("caller")) : "",
+        call: page === "calls" && callSidPattern.test(parts[2] || "") ? parts[2] : null};
+    }
+    function restoreRoute() {
+      const route = readRoute();
+      rememberListPosition();
+      state.page = route.page;
+      if (route.page === "calls") {
+        state.collection = route.collection;
+        state.callerFilter = route.caller;
+        state.detail = Boolean(route.call);
+        if (route.call) {
+          if (state.selected !== route.call) state.renderKey = "";
+          state.selected = route.call;
+          state.manualSelection = true;
+        }
+      }
+      render();
+      renderNavigation();
+      pageFocusTarget().focus({preventScroll: true});
+      if (state.page === "calls" && !state.detail) restoreListPosition();
+      refresh();
+    }
+    function rememberListPosition() {
+      if (state.page === "calls" && !state.detail) state.listScroll[state.collection] = $("collection-scroller").scrollTop;
+    }
+    function restoreListPosition() {
+      $("collection-scroller").scrollTop = state.listScroll[state.collection];
+      const list = state.collection === "voicemail" ? $("voicemail-list") : $("call-list");
+      const row = Array.from(list.children).find(button => button.dataset.callSid === state.selected);
+      if (row) row.focus({preventScroll: true});
+    }
+    function renderNavigation() {
+      for (const [name, view] of Object.entries(pages)) {
+        $(view).hidden = name !== state.page;
+        const nav = name === "team" ? null : $("nav-" + name);
+        if (nav) {
+          if (name === state.page) nav.setAttribute("aria-current", "page");
+          else nav.removeAttribute("aria-current");
+        }
+      }
+      for (const id of ["team-brand", "team-brand-mobile", "team-footer"]) {
+        if (state.page === "team") $(id).setAttribute("aria-current", "page");
+        else $(id).removeAttribute("aria-current");
+      }
+      $("page-title").textContent = state.page === "calls" && state.detail ? "Call details" : pageTitles[state.page];
+      $("page-heading").hidden = state.page === "team";
+      $("page-caption").hidden = true;
+      $("call-exports").hidden = !visibleDetail();
+      renderDetection(state.selectedSession);
+      renderAnalysisRecovery(state.selectedSession);
+      updateDetectionHighlights(state.selectedSession);
+      const caller = state.detail && state.selectedSession ? callerNumber(state.selectedSession) : state.callerFilter;
+      const normalizedCaller = normalizeCaller(caller);
+      const contact = window.DashboardCRM?.findContactByPhone?.(normalizedCaller);
+      const callerLabel = contact ? contact.name : normalizedCaller || caller || "Unknown caller";
+      const callerLink = $("breadcrumb-caller");
+      $("call-breadcrumbs").hidden = !state.detail && !state.callerFilter;
+      callerLink.hidden = !state.detail || !normalizedCaller;
+      callerLink.textContent = callerLabel;
+      if (normalizedCaller) callerLink.setAttribute("href", callerRoute(normalizedCaller));
+      else callerLink.removeAttribute("href");
+      callerLink.setAttribute("aria-label", "Calls from " + callerLabel + (contact ? " (" + normalizedCaller + ")" : ""));
+      $("breadcrumb-caller-label").hidden = !callerLink.hidden;
+      $("breadcrumb-caller-label").textContent = callerLabel;
+      for (const item of [callerLink, $("breadcrumb-caller-label")]) {
+        if (contact) item.setAttribute("title", normalizedCaller);
+        else item.removeAttribute("title");
+      }
+      if (!state.detail) $("breadcrumb-caller-label").setAttribute("aria-current", "page");
+      else $("breadcrumb-caller-label").removeAttribute("aria-current");
+      $("breadcrumb-date-item").hidden = !state.detail;
+      $("breadcrumb-date").textContent = state.selectedSession ? clockTime(callStartedAt(state.selectedSession), true) : "Time unavailable";
+      $("calls-tabs").hidden = state.detail;
+      $("collection-scroller").hidden = state.detail;
+      $("calls-detail").hidden = !state.detail;
+      for (const name of ["recent", "voicemail"]) {
+        const active = state.collection === name;
+        $("tab-" + name).setAttribute("aria-selected", String(active));
+        $("tab-" + name).setAttribute("tabindex", active ? "0" : "-1");
+        $(name + "-panel").hidden = !active;
+      }
+      const live = state.sessions.find(session => session.call_sid === state.pendingLive);
+      $("live-call-notice").hidden = !live || (visibleDetail() && live.call_sid === state.selected);
+      const liveText = live ? "Live call from " + callerNumber(live) : "";
+      if ($("live-call-text").textContent !== liveText) $("live-call-text").textContent = liveText;
+      $("audio-return").hidden = !state.audioSession;
+      $("audio-return").textContent = state.audioSession
+        ? `Return to call · ${callerNumber(state.audioSession)} · ${clockTime(callStartedAt(state.audioSession), true)} →`
+        : "Return to call →";
+      if (window.DashboardCRM) {
+        window.DashboardCRM.setSessions?.(state.sessions);
+        if (state.metricsSnapshot !== state.snapshot && state.snapshot?.history?.caller_metrics) {
+          state.metricsSnapshot = state.snapshot;
+          window.DashboardCRM.setHistoryMetrics?.(state.snapshot.history.caller_metrics,
+            {complete: state.snapshot.history.complete !== false, caller: state.snapshotCaller});
+        }
+        window.DashboardCRM.render();
+      }
+      window.DashboardToolbar?.setSessions?.(state.sessions);
+    }
+    function showPage(page) {
+      if (!Object.hasOwn(pages, page)) return;
+      rememberListPosition();
+      state.page = page;
+      saveRoute();
+      renderNavigation();
+      pageFocusTarget().focus({preventScroll: true});
+      if (visibleDetail()) updatePlaybackHighlight();
+      else if (page === "calls") restoreListPosition();
+    }
+    function showCollection(name, {history = true, focus = true} = {}) {
+      if (!["recent", "voicemail"].includes(name)) return;
+      rememberListPosition();
+      state.collection = name;
+      state.page = "calls";
+      state.detail = false;
+      renderCollections();
+      renderNavigation();
+      $("collection-scroller").scrollTop = state.listScroll[name];
+      if (history) saveRoute();
+      if (focus) $("tab-" + name).focus({preventScroll: true});
+    }
+    function backToCalls() {
+      state.callerFilter = "";
+      showCollection("recent", {focus: false});
+      restoreListPosition();
+      $("page-title").focus({preventScroll: true});
+    }
+    function showCallerCalls() {
+      const caller = normalizeCaller(state.selectedSession && callerNumber(state.selectedSession));
+      if (!caller) return;
+      state.callerFilter = caller;
+      state.listScroll = {recent: 0, voicemail: 0};
+      showCollection(state.collection, {focus: false});
+      $("page-title").focus({preventScroll: true});
+    }
+    function text(value, fallback = "") {
+      return typeof value === "string" ? value : fallback;
+    }
+    function isActive(session) {
+      if (session.voicemail_only) return false;
+      return !session.ended_at && !endedStatuses.has(text(session.status).toLowerCase());
+    }
+    function readable(value) {
+      const name = text(value, "waiting").replace(/[_-]+/g, " ");
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+    function voicemailLabel(entry) {
+      return voicemailLabels[entry && entry.recording_status] || "Status unavailable";
+    }
+    function voicemailDuration(entry) {
+      return entry && Number.isFinite(entry.duration_seconds) && entry.duration_seconds >= 0
+        ? `${Math.round(entry.duration_seconds)} sec` : "";
+    }
+    function chooseCall(callSid, {history = true} = {}) {
+      if (!callSidPattern.test(callSid)) return;
+      const session = state.sessions.find(entry => entry.call_sid === callSid)
+        || (state.selectedSession && state.selectedSession.call_sid === callSid ? state.selectedSession : null);
+      rememberListPosition();
+      state.selectedLoading = !session;
+      if (session) state.collection = session.voicemail ? "voicemail" : "recent";
+      if (session && state.callerFilter && normalizeCaller(callerNumber(session)) !== state.callerFilter) state.callerFilter = "";
+      state.manualSelection = true;
+      if (state.pendingLive === callSid) state.pendingLive = null;
+      if (state.selected !== callSid) state.renderKey = "";
+      state.selected = callSid;
+      state.page = "calls";
+      state.detail = true;
+      state.audioDismissed = false;
+      render();
+      if (history) saveRoute();
+      $("page-title").focus({preventScroll: true});
+      refresh();
+    }
+    function dateValue(value) {
+      if (typeof value === "number") return new Date(value < 1e12 ? value * 1000 : value);
+      return new Date(value);
+    }
+    function clockTime(value, withDate = false) {
+      const date = dateValue(value);
+      if (!value || Number.isNaN(date.getTime())) return "Time unavailable";
+      return new Intl.DateTimeFormat(undefined, withDate
+        ? {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}
+        : {hour: "numeric", minute: "2-digit"}).format(date);
+    }
+    function timestamp(value) {
+      const total = Math.max(0, Math.floor((Number(value) || 0) / 1000));
+      const hours = Math.floor(total / 3600);
+      const minutes = Math.floor(total / 60) % 60;
+      const seconds = String(total % 60).padStart(2, "0");
+      return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${String(minutes).padStart(2, "0")}:${seconds}`;
+    }
+    function callerNumber(session) {
+      return text(session.call_detail && session.call_detail.caller_number).trim() || "Unknown caller";
+    }
+    function callStartedAt(session) {
+      return session.call_detail && session.call_detail.started_at || session.started_at;
+    }
+    function callDuration(session) {
+      const detail = session.call_detail || {};
+      let seconds = detail.duration_seconds;
+      if (!Number.isFinite(seconds) || seconds < 0) seconds = session.voicemail && session.voicemail.duration_seconds;
+      if (!Number.isFinite(seconds) || seconds < 0) seconds = session.recording && session.recording.duration_seconds;
+      if (!Number.isFinite(seconds) || seconds < 0) {
+        const start = detail.started_at || session.started_at;
+        const end = detail.ended_at || session.ended_at;
+        seconds = start && end ? (dateValue(end).getTime() - dateValue(start).getTime()) / 1000 : null;
+      }
+      return Number.isFinite(seconds) && seconds >= 0 ? timestamp(seconds * 1000) : "Duration unavailable";
+    }
+    function node(tag, className, content) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (content !== undefined) element.textContent = content;
+      return element;
+    }
+    function connection(label, tone = "neutral") {
+      $("connection").setAttribute("aria-label", label);
+      $("connection").setAttribute("title", label);
+      $("connection").dataset.tone = tone;
+    }
+    function banner(message, tone = "neutral") {
+      $("banner").textContent = message;
+      $("banner").dataset.tone = tone;
+      $("banner").hidden = !message;
+    }
+    function stopPolling() {
+      state.paused = true;
+      clearTimeout(state.timer);
+      state.timer = null;
+      if (state.controller) state.controller.abort();
+    }
+    function recordingUrl(recording, track) {
+      if (!recording || !callSidPattern.test(recording.call_sid) || !Object.hasOwn(audioTracks, track)) return "";
+      const advertised = track === "combined" ? recording.url
+        : recording.tracks && recording.tracks[track] && recording.tracks[track].url;
+      if (!text(advertised).trim()) return "";
+      // Metadata signals availability; only this validated local route becomes a media URL.
+      return `/api/recordings/${recording.call_sid}/audio?track=${track}`;
+    }
+    function updateAudioStatus() {
+      const session = state.audioSession;
+      const recording = session && session.recording;
+      let message = "";
+      if (state.audioUrl) {
+        if (state.audioPhase === "error") message = "Audio could not be loaded. Try downloading the WAV.";
+        else if (playingFallbackVoicemail()) message = "Recorded message · Transcript above covers the conversation before basic recording began.";
+        else if (conversationVoicemailUrl(session)) message = "Original conversation · Additional message recording is linked above.";
+        else if (recording && recording.status === "partial") message = "This recording is incomplete.";
+      } else if (session) {
+        if (state.snapshot && state.snapshot.recordings && state.snapshot.recordings.enabled === false) {
+          message = "Audio recording is disabled on this server.";
+        } else if (recording && recording.status === "failed") {
+          message = "This call’s audio recording could not be finalized.";
+        } else if (isActive(session) || (recording && ["recording", "capturing", "processing", "pending", "live"].includes(recording.status))) {
+          message = "Audio is not finalized yet. Playback will appear after the recording finishes.";
+        } else {
+          message = "No complete recording is available for this call.";
+        }
+      }
+      $("audio-status").textContent = message;
+      $("audio-status").hidden = !message;
+      $("audio-status").dataset.tone = state.audioPhase === "error" ? "bad" : "neutral";
+    }
+    function fallbackVoicemailUrl(session) {
+      const voicemail = session && session.voicemail;
+      return voicemail && voicemail.call_sid === session.call_sid && callSidPattern.test(session.call_sid)
+        && voicemail.mode === "voicemail_fallback" && voicemail.recording_status === "completed"
+        && /^RE[0-9a-fA-F]{32}$/.test(voicemail.recording_sid || "")
+          ? `/api/voicemails/${session.call_sid}/audio` : "";
+    }
+    function conversationVoicemailUrl(session) {
+      // A failed readback can leave both the original message and a later native
+      // recording. Keep the transcript synchronized with its original audio.
+      const recording = session && session.recording;
+      const segments = session && Array.isArray(session.segments) ? session.segments : [];
+      return fallbackVoicemailUrl(session) && recording && recording.call_sid === session.call_sid
+        && ["completed", "partial"].includes(recording.status)
+        && segments.some(segment => segment.source === "agent")
+        && segments.some(segment => segment.track === "inbound" && text(segment.text).trim())
+          ? recordingUrl(recording, "combined") : "";
+    }
+    function playingFallbackVoicemail() {
+      const url = fallbackVoicemailUrl(state.audioSession);
+      return Boolean(url && state.audioUrl === url);
+    }
+    function renderAudio(session) {
+      const recording = session && session.recording;
+      const call = session ? session.call_sid : null;
+      if (state.audioCall !== call) {
+        state.playbackPinned = null;
+        state.highlightEnabled = false;
+        updatePlaybackHighlight(true);
+        state.audioCall = call;
+        state.audioTrack = "combined";
+      }
+      state.audioSession = session || null;
+      const url = conversationVoicemailUrl(session) || fallbackVoicemailUrl(session) || recordingUrl(recording, "combined");
+      $("audio-panel").hidden = !session || state.audioDismissed;
+      $("audio-reopen").hidden = !session || !state.audioDismissed;
+      const audio = $("call-audio");
+      if (url !== state.audioUrl) {
+        state.highlightEnabled = false;
+        updatePlaybackHighlight(true);
+        state.audioUrl = url;
+        audio.pause();
+        if (url) audio.setAttribute("src", url);
+        else audio.removeAttribute("src");
+        audio.load();
+        state.audioPhase = "idle";
+      }
+      audio.hidden = !url;
+      audio.setAttribute("aria-label", playingFallbackVoicemail() ? "Play recorded voicemail message" : "Play selected call recording");
+      const download = $("audio-download");
+      download.hidden = !url;
+      download.setAttribute("aria-disabled", String(!url));
+      if (url) {
+        download.href = url;
+        download.download = `${call}-${state.audioTrack}.wav`;
+        download.removeAttribute("tabindex");
+      } else {
+        download.removeAttribute("href");
+        download.removeAttribute("download");
+        download.setAttribute("tabindex", "-1");
+      }
+      updateAudioStatus();
+    }
+    function dismissAudio() {
+      state.audioDismissed = true;
+      $("call-audio").pause();
+      if (state.audioPhase !== "error") state.audioPhase = state.audioUrl ? "paused" : "idle";
+      state.playbackPinned = null;
+      state.highlightEnabled = false;
+      updatePlaybackHighlight(true);
+      renderAudio(state.audioSession);
+      (visibleDetail() ? $("audio-reopen") : pageFocusTarget()).focus({preventScroll: true});
+    }
+    function reopenAudio() {
+      state.audioDismissed = false;
+      renderAudio(state.audioSession);
+      $("audio-close").focus({preventScroll: true});
+    }
+    function displaySummary(summary, session) {
+      return text(window.DashboardCRM?.summaryText
+        ? window.DashboardCRM.summaryText(summary, session ? callerNumber(session) : "") : summary?.text).trim();
+    }
+    function summaryPreview(session) {
+      return displaySummary(session.call_detail?.brief_summary, session)
+        || (session.call_detail && session.call_detail.brief_summary_status === "retrying" ? "Summary retry scheduled."
+          : session.call_detail && session.call_detail.brief_summary_status === "pending" ? "Summarizing…"
+          : session.call_detail && session.call_detail.brief_summary_status === "failed" ? "Summary unavailable."
+          : session.voicemail ? voicemailLabel(session.voicemail) : isActive(session) ? "Live call" : "No summary yet.");
+    }
+    function renderRows(sessions, listId, keyName) {
+      const rows = sessions.map(session => ({session, contact: window.DashboardCRM?.findContactByPhone?.(callerNumber(session)) || null,
+        aiDetected: Boolean(callAnalysis(session))}));
+      const key = JSON.stringify([state.selected, rows.map(({session, contact, aiDetected}) => [session.call_sid, callerNumber(session),
+        contact && contact.id, contact && contact.name, aiDetected, summaryPreview(session), callStartedAt(session), callDuration(session)])]);
+      if (key === state[keyName]) return;
+      state[keyName] = key;
+      const focusedCall = document.activeElement && document.activeElement.dataset.callSid;
+      const fragment = document.createDocumentFragment();
+      rows.forEach(({session, contact, aiDetected}) => {
+        const button = node("button", "call-option");
+        button.type = "button";
+        button.dataset.callSid = session.call_sid;
+        if (session.call_sid === state.selected) button.setAttribute("aria-current", "true");
+        const caller = node("span", "call-title", contact ? contact.name : callerNumber(session));
+        if (aiDetected) caller.append(aiMarker("call-ai-marker", "AI Detected"));
+        if (contact) caller.append(node("span", "call-phone", callerNumber(session)));
+        const time = node("span", "call-time");
+        const duration = callDuration(session);
+        time.append(node("span", "call-started", clockTime(callStartedAt(session), true)),
+          node("span", "call-duration", duration === "Duration unavailable" ? duration : "Duration · " + duration));
+        const preview = node("span", "call-summary-preview", summaryPreview(session));
+        preview.title = summaryPreview(session);
+        button.append(caller, time, preview);
+        const arrow = node("span", "call-arrow", "›");
+        arrow.setAttribute("aria-hidden", "true");
+        button.append(arrow);
+        button.addEventListener("click", () => chooseCall(session.call_sid));
+        fragment.append(button);
+      });
+      $(listId).replaceChildren(fragment);
+      if (focusedCall && state.page === "calls" && !state.detail) {
+        for (const button of $(listId).children) if (button.dataset.callSid === focusedCall) button.focus({preventScroll: true});
+      }
+    }
+    function renderCallList(sessions) {
+      renderRows(sessions, "call-list", "listKey");
+      $("sidebar-empty").hidden = sessions.length > 0;
+      $("sidebar-empty").textContent = state.callerFilter ? "No recent calls from this number." : "No recent calls yet.";
+      $("recent-count").textContent = String(sessions.length);
+    }
+    function renderVoicemails(sessions) {
+      renderRows(sessions, "voicemail-list", "voicemailKey");
+      $("voicemail-empty").hidden = sessions.length > 0;
+      $("voicemail-empty").textContent = state.snapshot && state.snapshot.voicemail && state.snapshot.voicemail.enabled === false
+        ? "Voicemail is not enabled on this server." : state.callerFilter ? "No voicemail from this number." : "No voicemail yet.";
+      $("voicemail-count").textContent = String(sessions.length);
+    }
+    function messageRow(segment, interim = false) {
+      const track = segment.track === "outbound" ? "outbound" : "inbound";
+      const row = node("article", "message" + (interim ? " interim" : ""));
+      row.dataset.track = track;
+      row.append(node("div", "timestamp", timestamp(segment.start_ms)));
+      const content = node("div", "message-content");
+      const meta = node("div", "message-meta");
+      const generated = segment.source === "agent";
+      meta.append(node("span", "speaker", generated ? `${text(segment.speaker).trim() || "Agent"} · Agent` : trackNames[track]));
+      if (generated && segment.delivery === "interrupted") meta.append(node("span", "interim-label", "Interrupted"));
+      if (interim) meta.append(node("span", "interim-label", segment.unconfirmed ? "Awaiting confirmation" : "In progress"));
+      else if (!generated && Number.isFinite(segment.confidence) && segment.confidence >= 0 && segment.confidence <= 1) {
+        const confidence = node("span", "confidence", `${Math.round(segment.confidence * 100)}% confidence`);
+        confidence.setAttribute("aria-label", `Transcription confidence: ${Math.round(segment.confidence * 100)}%`);
+        confidence.setAttribute("title", "Transcription confidence");
+        meta.append(confidence);
+      }
+      content.append(meta, node("p", "message-text", text(segment.text)));
+      row.append(content);
+      return row;
+    }
+    function updatePlaybackHighlight(clear = false) {
+      const audio = $("call-audio");
+      const time = audio.currentTime * 1000;
+      const enabled = !clear && !playingFallbackVoicemail() && !state.audioDismissed && state.highlightEnabled && state.audioUrl && !audio.ended
+        && state.audioCall === state.selected && state.renderedCall === state.audioCall && Number.isFinite(time);
+      const recording = state.audioSession && state.audioSession.recording;
+      let first = null;
+      for (const item of state.transcriptRows) {
+        const seconds = recording && recording.tracks && recording.tracks[item.track]
+          && recording.tracks[item.track].duration_seconds;
+        const limit = Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000
+          : Number.isFinite(audio.duration) && audio.duration >= 0 ? audio.duration * 1000 : Infinity;
+        const active = Boolean(enabled && (state.audioTrack === "combined" || state.audioTrack === item.track)
+          && item.start <= time && time < Math.min(item.end, limit));
+        item.row.classList.toggle("playing-line", active);
+        if (active) {
+          item.row.setAttribute("aria-current", "true");
+          if (!first) first = item.row;
+        } else item.row.removeAttribute("aria-current");
+      }
+      if (first && visibleDetail()) {
+        const viewport = $("transcript");
+        const view = viewport.getBoundingClientRect();
+        const row = first.getBoundingClientRect();
+        if (row.top < view.top) viewport.scrollTop += row.top - view.top - 8;
+        else if (row.bottom > view.bottom) viewport.scrollTop += row.bottom - view.bottom + 8;
+      }
+    }
+    function renderStorageWarnings(session) {
+      const globalError = text(state.snapshot && state.snapshot.storage_error);
+      const globalMessage = globalError
+        ? "Saved transcript history could not be loaded. Ask the server owner to check transcript storage. Live text may still appear."
+        : "";
+      $("storage-warning").textContent = globalMessage;
+      $("storage-warning").hidden = !globalMessage;
+      const voicemailError = state.snapshot && state.snapshot.voicemail && state.snapshot.voicemail.storage_error;
+      $("voicemail-warning").textContent = voicemailError
+        ? "Saved voicemail history could not be loaded. Ask the server owner to check voicemail storage." : "";
+      $("voicemail-warning").hidden = !voicemailError;
+      const recordingError = state.snapshot && state.snapshot.recordings && state.snapshot.recordings.storage_error;
+      $("recording-warning").textContent = recordingError
+        ? "Saved call recordings could not be loaded. Ask the server owner to check audio storage." : "";
+      $("recording-warning").hidden = !recordingError;
+      const detectionError = state.snapshot && state.snapshot.detection && state.snapshot.detection.storage_error;
+      $("detection-warning").textContent = detectionError
+        ? "Voice analysis storage is unavailable. Results may be missing or unsaved." : "";
+      $("detection-warning").hidden = !detectionError;
+      const error = text(session && session.storage_error);
+      const capacity = session && (session.finish_reason === "capacity-limit"
+        || ["inbound", "outbound"].some(track => session.tracks && session.tracks[track]
+          && session.tracks[track].error === "capacity-limit"));
+      const message = error === "not-recorded" && capacity
+        ? "Live transcription capacity was reached. No transcript was created or saved for this call. The phone call was unaffected."
+        : error === "not-recorded"
+          ? "No transcript was saved for this call."
+          : error
+            ? "This transcript could not be saved to the server. Download TXT or JSON now; it may disappear when the server restarts."
+            : "";
+      const voicemailMessage = session && session.voicemail && session.voicemail.storage_error
+        ? "Voicemail details could not be saved and may disappear when the server restarts." : "";
+      const transcriptionErrors = ["inbound", "outbound"].filter(track =>
+        session && session.tracks && session.tracks[track] && session.tracks[track].error);
+      const transcriptionMessage = transcriptionErrors.length && !capacity
+        ? transcriptionErrors.map(track => trackNames[track] + " transcription encountered an error.").join(" ") : "";
+      $("session-storage-warning").textContent = [message, voicemailMessage, transcriptionMessage].filter(Boolean).join(" ");
+      $("session-storage-warning").hidden = !message && !voicemailMessage && !transcriptionMessage;
+    }
+    function callAnalysis(session) {
+      const detection = session && session.detection;
+      const value = detection && detection.analysis;
+      const valid = session
+        && detection && typeof detection === "object" && !Array.isArray(detection)
+        && detection.call_sid === session.call_sid && detection.provider === "modulate"
+        && ["analyzing", "complete", "unknown"].includes(detection.status)
+        && value && typeof value === "object" && !Array.isArray(value)
+        && [1, 2, 3].includes(value.version) && value.track === "inbound"
+        && typeof value.complete === "boolean" && ["live", "recording", "combined"].includes(value.source)
+        && (value.version === 3 ? value.alert === "ai_detected" : ["ai_caller", "potential_ai"].includes(value.alert));
+      return valid ? value : null;
+    }
+    function callerAnalysis(session) {
+      return visibleDetail() && session && session.call_sid === state.selected ? callAnalysis(session) : null;
+    }
+    function renderDetection(session) {
+      const badge = $("caller-ai-badge");
+      const value = callerAnalysis(session);
+      const detection = session && session.detection;
+      const valid = Boolean(value);
+      badge.hidden = !valid;
+      if (!valid) {
+        badge.textContent = "";
+        badge.removeAttribute("title");
+        badge.removeAttribute("aria-label");
+        return;
+      }
+      // Use the server's caller-speech classification, never provider confidence or a browser percentage.
+      const label = "AI Detected";
+      if (badge.textContent !== label) badge.textContent = label;
+      const source = value.source === "recording" ? "Recorded caller audio"
+        : value.source === "combined" ? "Live and recorded caller audio" : "Live caller audio";
+      const context = detection.status === "analyzing" ? "Provisional analysis in progress."
+        : !value.complete || detection.coverage_limited === true
+          ? "Provisional result from partial call analysis."
+          : value.source === "live" ? "Provisional result; recording analysis pending." : "Completed analysis.";
+      const description = `${label}. ${source}. ${context}`;
+      badge.setAttribute("title", description);
+      badge.setAttribute("aria-label", description);
+    }
+    function renderAnalysisRecovery(session) {
+      const status = state.snapshot && state.snapshot.detection_status;
+      const sid = session && session.call_sid;
+      const action = state.analysisRetries.get(sid);
+      const current = status && status.call_sid === sid ? status : null;
+      const labels = {queued: "Audio analysis queued", analyzing: "Analyzing audio…",
+        retrying: "Retrying audio analysis…", failed: "Audio analysis failed", unavailable: "Audio analysis unavailable"};
+      const message = action && action.error || (action && action.pending ? "Queuing analysis…" : current && labels[current.state]) || "";
+      $("analysis-recovery").hidden = !visibleDetail() || !message;
+      $("analysis-recovery").dataset.tone = action && action.error || current && current.state === "failed" ? "bad" : "neutral";
+      $("analysis-status").textContent = message;
+      $("analysis-retry").hidden = !current || current.retryable !== true || !current.retry_token;
+      $("analysis-retry").disabled = Boolean(action && action.pending);
+    }
+    async function retryAnalysis() {
+      const status = state.snapshot && state.snapshot.detection_status;
+      const sid = state.selected;
+      if (!status || status.call_sid !== sid || !status.retryable || !status.retry_token
+          || state.analysisRetries.get(sid)?.pending) return;
+      const action = {pending: true, error: ""};
+      state.analysisRetries.set(sid, action);
+      renderAnalysisRecovery(state.selectedSession);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(`/api/detection/${encodeURIComponent(sid)}/retry`, {
+          method: "POST", credentials: "same-origin", cache: "no-store", signal: controller.signal,
+          headers: {"Content-Type": "application/json", "X-Workspace-Request": "1"},
+          body: JSON.stringify({retry_token: status.retry_token})});
+        const result = await response.json();
+        if (state.snapshot?.detection_status?.call_sid === sid && result.status?.call_sid === sid) {
+          state.snapshot.detection_status = result.status;
+        }
+        if (!response.ok || !result.accepted) throw new Error(response.status === 409
+          ? "Analysis changed or is busy. Refreshing status…" : "Analysis could not be queued. Try again.");
+      } catch (error) {
+        action.error = error.name === "AbortError" ? "Request timed out. Refreshing status…"
+          : error.message || "Analysis could not be queued. Try again.";
+      } finally {
+        clearTimeout(timeout);
+        action.pending = false;
+        renderAnalysisRecovery(state.selectedSession);
+        refresh();
+      }
+    }
+    function segmentAiMarker() {
+      return aiMarker("segment-ai-marker", "AI detected in audio overlapping this transcript segment.");
+    }
+    function aiMarker(className, description) {
+      const marker = node("span", className);
+      marker.setAttribute("role", "img");
+      marker.setAttribute("aria-label", description);
+      marker.setAttribute("title", description);
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      for (const [name, value] of Object.entries({viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+        "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false"})) {
+        svg.setAttribute(name, value);
+      }
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      for (const [name, value] of Object.entries({x: "4", y: "7", width: "16", height: "13", rx: "3"})) rect.setAttribute(name, value);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M12 3v4M8 12h.01M16 12h.01M9 16h6M1 11v5m22-5v5");
+      svg.append(rect, path);
+      marker.append(svg);
+      return marker;
+    }
+    function updateDetectionHighlights(session) {
+      const analysis = callerAnalysis(session);
+      const stream = session && session.stream_sid;
+      const evidence = analysis && analysis.version === 3 && analysis.synthetic_intervals;
+      const aligned = state.renderedCall === (session && session.call_sid)
+        && typeof stream === "string" && /^MZ[0-9a-fA-F]{32}$/.test(stream);
+      const valid = aligned && Array.isArray(evidence) && evidence.length <= 8192
+        && evidence.every(interval => interval && typeof interval === "object" && !Array.isArray(interval)
+          && typeof interval.stream_id === "string" && /^[A-Za-z0-9_.:-]{1,128}$/.test(interval.stream_id)
+          && Number.isInteger(interval.start_ms) && Number.isInteger(interval.end_ms)
+          && interval.start_ms >= 0 && interval.start_ms < interval.end_ms && interval.end_ms <= 3600000);
+      const intervals = valid ? evidence.filter(interval => interval.stream_id === stream) : [];
+      const key = JSON.stringify([session && session.call_sid, stream, intervals]);
+      if (key === state.detectionKey) return;
+      state.detectionKey = key;
+      for (const item of state.transcriptRows) {
+        // Transcript and detection intervals use the same Twilio stream clock.
+        // A paragraph marks overlapping audio, not individual synthesized words.
+        const flagged = item.track === "inbound" && Number.isInteger(item.start) && Number.isInteger(item.end)
+          && item.start >= 0 && item.end > item.start && item.end <= 3600000
+          && intervals.some(interval => interval.start_ms < item.end && interval.end_ms > item.start);
+        item.row.classList.toggle("ai-detected", flagged);
+        if (flagged && !item.aiMarker) {
+          item.aiMarker = segmentAiMarker();
+          item.row.children[1].children[0].append(item.aiMarker);
+        }
+        if (item.aiMarker) item.aiMarker.hidden = !flagged;
+      }
+    }
+    function renderSummary(session) {
+      const summary = session && session.call_detail && session.call_detail.summary;
+      const summaryText = displaySummary(summary, session);
+      const summaryStatus = session && session.call_detail && session.call_detail.summary_status;
+      const summaryPlaceholder = summaryStatus === "pending" ? "Summarizing…"
+        : summaryStatus === "retrying" ? "Summary temporarily unavailable. Retrying automatically."
+        : summaryStatus === "failed" ? "Summary unavailable." : "No summary yet.";
+      if ($("call-summary").textContent !== (summaryText || summaryPlaceholder)) {
+        $("call-summary").textContent = summaryText || summaryPlaceholder;
+      }
+      $("call-summary").dataset.empty = String(!summaryText);
+    }
+    function renderSession(session) {
+      renderStorageWarnings(session);
+      renderAudio(session);
+      renderSummary(session);
+      const enabled = state.snapshot && state.snapshot.enabled;
+      const active = session && isActive(session);
+      const voicemail = session && session.voicemail;
+      const voicemailOnly = Boolean(session && session.voicemail_only);
+      const noTranscript = Boolean(session && session.transcript_unavailable);
+      const loading = session && !noTranscript && !session.transcript_retained && typeof state.snapshot.selected_call_sid === "string"
+        && state.snapshot.selected_call_sid !== session.call_sid;
+      $("transcript-title").textContent = voicemailOnly ? "Voicemail" : session ? "Call transcript" : "Waiting for a call";
+      $("voicemail-badge").hidden = !voicemail;
+      $("voicemail-badge").textContent = voicemail ? "Voicemail · " + voicemailLabel(voicemail) : "";
+      $("voicemail-badge").dataset.tone = voicemail && ["absent", "failed"].includes(voicemail.recording_status)
+        ? "bad" : voicemail && voicemail.recording_status === "completed" ? "good" : "neutral";
+      $("voicemail-detail").hidden = !voicemail;
+      const voicemailDescription = voicemail && voicemail.mode === "voicemail_ai"
+        ? ({awaiting: "Voicemail assistant is connecting.", recording: "Voicemail assistant is taking a message.",
+          processing: "Saving voicemail audio…", completed: "Voicemail audio saved.",
+          absent: "No voicemail audio is available.", failed: "Voicemail audio could not be saved."})[voicemail.recording_status]
+        : voicemail && voicemailDescriptions[voicemail.recording_status];
+      $("voicemail-detail").textContent = voicemail
+        ? [voicemailDescription || "Recording status is unavailable.",
+          voicemailDuration(voicemail) ? "Duration: " + voicemailDuration(voicemail) + "." : ""].filter(Boolean).join(" ") : "";
+      const extraAudio = $("voicemail-extra-audio");
+      const conversationAudio = conversationVoicemailUrl(session);
+      extraAudio.hidden = !conversationAudio;
+      if (conversationAudio) {
+        $("voicemail-detail").textContent = "Original conversation saved. "
+          + (voicemailDuration(voicemail) ? "Additional message: " + voicemailDuration(voicemail) + "." : "");
+        extraAudio.href = fallbackVoicemailUrl(session);
+        extraAudio.download = `${session.call_sid}-additional-message.wav`;
+      } else {
+        extraAudio.removeAttribute("href");
+        extraAudio.removeAttribute("download");
+      }
+      for (const format of ["txt", "json"]) {
+        const link = $("export-" + format);
+        link.setAttribute("aria-disabled", String(!session || noTranscript));
+        if (session && !noTranscript) {
+          link.href = `/api/transcripts/${encodeURIComponent(session.call_sid)}/export?format=${format}`;
+          link.removeAttribute("tabindex");
+          link.setAttribute("download", "");
+        } else {
+          link.removeAttribute("href");
+          link.setAttribute("tabindex", "-1");
+        }
+      }
+      const interims = [];
+      for (const track of ["inbound", "outbound"]) {
+        const details = session && session.tracks && session.tracks[track] || {};
+        const value = details.interim;
+        const interim = typeof value === "string" ? {text: value} : value && typeof value === "object" ? value : {};
+        if (text(interim.text).trim()) interims.push({...interim, track, unconfirmed: Boolean(details.interim_retained)});
+      }
+      const segments = session && Array.isArray(session.segments) ? session.segments
+        .filter(segment => segment && typeof segment === "object" && text(segment.text).trim())
+        .slice().sort((a, b) => (Number(a.start_ms) || 0) - (Number(b.start_ms) || 0)) : [];
+      const key = JSON.stringify([session && session.call_sid, segments, interims, enabled, loading, session && session.status, noTranscript, voicemail]);
+      if (key !== state.renderKey) {
+        const changingCall = state.renderedCall !== (session && session.call_sid);
+        const viewport = $("transcript");
+        const previousScroll = viewport.scrollTop;
+        const followLive = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop < 48;
+        const fragment = document.createDocumentFragment();
+        state.transcriptRows = [];
+        state.detectionKey = "";
+        segments.forEach(segment => {
+          const row = messageRow(segment);
+          row.dataset.segmentId = String(segment.id);
+          fragment.append(row);
+          if (Number.isFinite(segment.start_ms) && Number.isFinite(segment.end_ms)
+              && segment.start_ms >= 0 && segment.end_ms > segment.start_ms
+              && (segment.track === "inbound" || segment.track === "outbound")) {
+            state.transcriptRows.push({row, track: segment.track, start: segment.start_ms, end: segment.end_ms});
+          }
+        });
+        interims.forEach(segment => fragment.append(messageRow(segment, true)));
+        $("messages").replaceChildren(fragment);
+        const hasText = segments.length + interims.length > 0;
+        $("messages").hidden = !hasText;
+        $("empty").hidden = hasText;
+        $("empty-title").textContent = noTranscript && session.recording ? "No transcript for this recording."
+          : voicemailOnly ? "This voicemail has no transcript yet."
+          : loading ? "Loading this conversation…" : !enabled ? "Transcription is switched off."
+          : !session ? "Ready when you are." : active ? "Listening for the conversation…" : "No speech was finalized.";
+        $("empty-description").textContent = noTranscript && session.recording
+          ? "Use the player at the bottom of the page when audio is available."
+          : voicemailOnly
+          ? "Recording status is shown above. A recording can exist even when live transcription is unavailable."
+          : loading ? "Fetching the selected call’s transcript."
+          : !enabled ? "The server is connected, but transcription has not been enabled."
+          : !session ? "When a call connects, its transcript will appear here. The view updates automatically."
+          : active ? "Text will appear when speech is recognized."
+          : "No finalized text was saved for this call.";
+        const playback = state.highlightEnabled && state.audioCall === state.selected;
+        if (visibleDetail()) {
+          if (changingCall) viewport.scrollTop = active ? viewport.scrollHeight : 0;
+          else if (!playback && active && followLive) viewport.scrollTop = viewport.scrollHeight;
+          else viewport.scrollTop = previousScroll;
+        }
+        // A loading placeholder is not the call's initial transcript render.
+        state.renderedCall = loading ? null : session && session.call_sid;
+        state.renderKey = key;
+      }
+      updateDetectionHighlights(session);
+      updatePlaybackHighlight();
+    }
+    function retainLiveTranscript(session) {
+      const previous = state.selectedSession;
+      if (!previous || previous.call_sid !== session.call_sid) return session;
+      const partial = session.transcript_unavailable || (Object.hasOwn(state.snapshot, "selected_call_sid")
+        && state.snapshot.selected_call_sid !== session.call_sid);
+      const active = isActive(session);
+      // Only the selected API row contains text. Metadata-only rows cannot
+      // invalidate text already received for this call, even after it ends.
+      if (!partial && !active) return session;
+      const validSegments = value => Array.isArray(value) ? value.filter(segment => segment
+        && typeof segment === "object" && text(segment.text).trim()) : [];
+      const before = validSegments(previous.segments);
+      const incoming = validSegments(session.segments);
+      const segmentKey = segment => JSON.stringify([segment.track, segment.id ?? segment.start_ms]);
+      const previousBySegment = new Map(before.map(segment => [segmentKey(segment), segment]));
+      const bySegment = new Map(previousBySegment);
+      if (!partial) for (const segment of incoming) bySegment.set(segmentKey(segment), segment);
+      const tracks = {...session.tracks};
+      for (const track of ["inbound", "outbound"]) {
+        const oldTrack = previous.tracks && previous.tracks[track] || {};
+        const nextTrack = tracks[track] || {};
+        const value = nextTrack.interim;
+        const newText = text(typeof value === "string" ? value : value && value.text).trim();
+        const oldValue = oldTrack.interim;
+        const oldText = text(typeof oldValue === "string" ? oldValue : oldValue && oldValue.text).trim();
+        const finalized = !partial && incoming.some(segment => segment.track === track
+          && JSON.stringify(segment) !== JSON.stringify(previousBySegment.get(segmentKey(segment))));
+        // Silence/empty hypotheses should not erase the initial preview.
+        // It stays visibly provisional, and yields to corrections or finals.
+        if (active && oldText && (partial || (!newText && !finalized))) {
+          tracks[track] = {...nextTrack, interim: oldValue, interim_retained: true};
+        } else if (partial) {
+          tracks[track] = {...nextTrack, interim: ""};
+        }
+      }
+      return {...session, segments: Array.from(bySegment.values()), tracks,
+        transcript_retained: Boolean(partial && (before.length || Object.values(tracks).some(track => track.interim)))};
+    }
+    function snapshotSessions(snapshot) {
+      const voicemails = snapshot.voicemail && Array.isArray(snapshot.voicemail.voicemails)
+        ? snapshot.voicemail.voicemails.filter(entry => entry && typeof entry.call_sid === "string" && callSidPattern.test(entry.call_sid)).slice() : [];
+      voicemails.sort((a, b) => (dateValue(b.started_at).getTime() || 0) - (dateValue(a.started_at).getTime() || 0));
+      const byCall = new Map(voicemails.map(entry => [entry.call_sid, entry]));
+      const callDetails = snapshot.call_details && Array.isArray(snapshot.call_details.calls)
+        ? snapshot.call_details.calls.filter(entry => entry && typeof entry.call_sid === "string"
+          && callSidPattern.test(entry.call_sid)) : [];
+      const detailsByCall = new Map(callDetails.map(entry => [entry.call_sid, entry]));
+      const detections = snapshot.detection && Array.isArray(snapshot.detection.calls)
+        ? snapshot.detection.calls.filter(entry => entry && typeof entry.call_sid === "string"
+          && callSidPattern.test(entry.call_sid)) : [];
+      const detectionsByCall = new Map(detections.map(entry => [entry.call_sid, entry]));
+      const recordings = snapshot.recordings && Array.isArray(snapshot.recordings.recordings)
+        ? snapshot.recordings.recordings.filter(entry => entry && typeof entry.call_sid === "string"
+          && callSidPattern.test(entry.call_sid)) : [];
+      const recordingsByCall = new Map(recordings.map(entry => [entry.call_sid, entry]));
+      const sessions = Array.isArray(snapshot.sessions)
+        ? snapshot.sessions.filter(session => session && typeof session.call_sid === "string" && callSidPattern.test(session.call_sid))
+          .map(session => ({...session, voicemail: byCall.get(session.call_sid), recording: recordingsByCall.get(session.call_sid),
+            call_detail: detailsByCall.get(session.call_sid),
+            detection: detectionsByCall.get(session.call_sid) || session.detection})) : [];
+      for (const recording of recordings) {
+        if (!sessions.some(session => session.call_sid === recording.call_sid)) {
+          sessions.push({call_sid: recording.call_sid, started_at: recording.started_at,
+            ended_at: recording.finished_at, status: recording.status, tracks: {}, segments: [],
+            recording, voicemail: byCall.get(recording.call_sid), call_detail: detailsByCall.get(recording.call_sid),
+            detection: detectionsByCall.get(recording.call_sid),
+            transcript_unavailable: true});
+        }
+      }
+      for (const call of callDetails) {
+        if (!sessions.some(session => session.call_sid === call.call_sid)) {
+          sessions.push({call_sid: call.call_sid, started_at: call.started_at, ended_at: call.ended_at,
+            status: call.ended_at ? "completed" : "live", tracks: {}, segments: [], call_detail: call,
+            detection: detectionsByCall.get(call.call_sid),
+            voicemail: byCall.get(call.call_sid), transcript_unavailable: true});
+        }
+      }
+
+      for (const voicemail of voicemails) {
+        if (!sessions.some(session => session.call_sid === voicemail.call_sid)) {
+          sessions.push({call_sid: voicemail.call_sid, started_at: voicemail.started_at,
+            ended_at: voicemail.ended_at, status: voicemail.recording_status, tracks: {},
+            segments: [], voicemail, voicemail_only: true, call_detail: detailsByCall.get(voicemail.call_sid),
+            detection: detectionsByCall.get(voicemail.call_sid),
+            transcript_unavailable: true});
+        }
+      }
+      return sessions;
+    }
+    function historyState(caller = state.callerFilter, collection = state.collection) {
+      const key = caller + "|" + collection;
+      if (!state.historyByCaller.has(key)) state.historyByCaller.set(key,
+        {next_cursor: null, has_more: false, started: false, loading: false, error: ""});
+      return state.historyByCaller.get(key);
+    }
+    function mergeCall(previous, current) {
+      if (!previous) return current;
+      return {...previous, ...current, transcript_unavailable: Boolean(current.transcript_unavailable),
+        voicemail_only: Boolean(current.voicemail_only), call_detail: current.call_detail || previous.call_detail,
+        recording: current.recording || previous.recording, voicemail: current.voicemail || previous.voicemail,
+        detection: current.detection || previous.detection};
+    }
+    function rememberHistory(sessions) {
+      for (const session of sessions) if (!isActive(session)) {
+        state.historyCache.set(session.call_sid, mergeCall(state.historyCache.get(session.call_sid), session));
+      }
+    }
+    function renderHistoryControls() {
+      const history = historyState();
+      const incomplete = history.complete === false;
+      $("history-controls").hidden = !history.has_more && !history.loading && !history.error && !incomplete;
+      const button = $("history-load-more");
+      button.disabled = history.loading;
+      button.hidden = !history.has_more && !history.loading && !history.error;
+      button.textContent = history.loading ? "Loading older calls…" : history.error ? "Retry loading older calls" : "Load older calls";
+      $("history-status").textContent = history.error || (history.loading ? "Loading call history…"
+        : incomplete ? "Some saved calls could not be loaded. History may be incomplete." : "");
+    }
+    async function fetchHistory({caller = "", cursor = "", collection = ""} = {}) {
+      const query = new URLSearchParams();
+      if (caller) query.set("caller", caller);
+      if (cursor) query.set("cursor", cursor);
+      if (collection) query.set("collection", collection);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch("/api/transcripts" + (query.size ? "?" + query.toString() : ""),
+          {credentials: "same-origin", cache: "no-store", signal: controller.signal,
+            headers: {Accept: "application/json", "ngrok-skip-browser-warning": "1"}});
+        if (!response.ok) throw new Error("Call history could not be loaded. Try again.");
+        const snapshot = await response.json();
+        if (!snapshot || !Array.isArray(snapshot.sessions) || !snapshot.history
+            || typeof snapshot.history.has_more !== "boolean"
+            || (snapshot.history.has_more && typeof snapshot.history.next_cursor !== "string")) {
+          throw new Error("Call history could not be loaded. Try again.");
+        }
+        return {sessions: snapshotSessions(snapshot), history: snapshot.history};
+      } catch (error) {
+        throw new Error(error.name === "AbortError" ? "Call history timed out. Try again." : "Call history could not be loaded. Try again.");
+      } finally {clearTimeout(timer);}
+    }
+    async function loadOlderCalls() {
+      const caller = state.callerFilter, collection = state.collection, history = historyState(caller, collection);
+      if (history.loading || !history.has_more || !history.next_cursor) return;
+      history.loading = true; history.error = ""; renderHistoryControls();
+      const cursor = history.next_cursor;
+      const scrollTop = $("collection-scroller").scrollTop;
+      const startingSessions = snapshotSessions(state.snapshot || {});
+      const seen = new Set(state.sessions.map(session => session.call_sid));
+      try {
+        const page = await fetchHistory({caller, cursor, collection});
+        if (page.history.has_more && page.history.next_cursor === cursor) throw new Error("Call history could not advance. Reload to try again.");
+        rememberHistory(startingSessions);
+        rememberHistory(snapshotSessions(state.snapshot || {}));
+        rememberHistory(page.sessions);
+        Object.assign(history, page.history, {started: true});
+        render();
+        if (state.page === "calls" && !state.detail && state.callerFilter === caller && state.collection === collection) {
+          $("collection-scroller").scrollTop = scrollTop;
+          const added = page.sessions.filter(session => !isActive(session) && !seen.has(session.call_sid)).length;
+          $("announcement").textContent = `${added} older ${added === 1 ? "call" : "calls"} loaded.`;
+          if (!history.has_more && document.activeElement === $("history-load-more")) {
+            const list = $(state.collection === "voicemail" ? "voicemail-list" : "call-list");
+            list.children[list.children.length - 1]?.focus({preventScroll: true});
+          }
+        }
+      } catch (error) {history.error = error.message;}
+      finally {history.loading = false; renderHistoryControls();}
+    }
+    function render() {
+      const snapshot = state.snapshot;
+      if (!snapshot) return;
+      const current = snapshotSessions(snapshot);
+      const history = historyState();
+      if (snapshot.history && state.snapshotCaller === state.callerFilter && state.snapshotCollection === state.collection && !history.started && !history.loading) {
+        Object.assign(history, snapshot.history);
+      }
+      const combined = new Map(state.historyCache);
+      for (const session of current) combined.set(session.call_sid, mergeCall(combined.get(session.call_sid), session));
+      const sessions = [...combined.values()];
+      sessions.sort((a, b) => (dateValue(b.started_at).getTime() || 0) - (dateValue(a.started_at).getTime() || 0));
+      const live = sessions.find(isActive);
+      const liveSid = live ? live.call_sid : null;
+      if (liveSid && liveSid !== state.latestLive) state.pendingLive = liveSid;
+      state.latestLive = liveSid;
+      if (!sessions.some(session => session.call_sid === state.pendingLive && isActive(session))) state.pendingLive = null;
+      state.sessions = Array.from(new Map(sessions.map(session => [session.call_sid, session])).values())
+        .map(session => session.call_sid === state.selected ? retainLiveTranscript(session) : session);
+      state.sessions.sort((a, b) => (dateValue(callStartedAt(b)).getTime() || 0) - (dateValue(callStartedAt(a)).getTime() || 0));
+      renderCollections();
+      const selected = state.sessions.find(session => session.call_sid === state.selected);
+      if (selected) state.selectedSession = selected;
+      else if (!state.selectedSession || state.selectedSession.call_sid !== state.selected) state.selectedSession = null;
+      if (state.detail && selected) state.collection = selected.voicemail ? "voicemail" : "recent";
+      // Show the pane before measuring its scroll height for a newly opened live call.
+      renderNavigation();
+      renderSession(state.selectedSession);
+      if (state.selected && !selected) {
+        if (state.selectedLoading) {
+          $("empty-title").textContent = "Loading call…";
+          $("empty-description").textContent = "Loading the saved transcript and recording.";
+        } else if (state.selectedSession) {
+          $("session-storage-warning").textContent = "This call is not currently available. Showing its last update.";
+          $("session-storage-warning").hidden = false;
+        } else {
+          $("transcript-title").textContent = "Call unavailable";
+          $("empty-title").textContent = "This call is not available in saved history.";
+          $("empty-description").textContent = "Return to the call list to choose an available conversation.";
+        }
+      }
+      renderNavigation();
+    }
+    function refresh() {
+      if (state.paused) return;
+      clearTimeout(state.timer);
+      if (state.polling) {
+        state.refreshRequested = true;
+        if (state.controller) state.controller.abort();
+      } else poll();
+    }
+    async function poll() {
+      if (state.polling || state.paused) return;
+      state.polling = true;
+      const controller = new AbortController();
+      state.controller = controller;
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const caller = state.callerFilter, collection = state.page === "calls" ? state.collection : "";
+        const query = new URLSearchParams();
+        if (state.selected) query.set("call_sid", state.selected);
+        if (caller) query.set("caller", caller);
+        if (collection) query.set("collection", collection);
+        const response = await fetch("/api/transcripts" + (query.size ? "?" + query.toString() : ""), {credentials: "same-origin", cache: "no-store",
+          headers: {Accept: "application/json", "ngrok-skip-browser-warning": "1"}, signal: controller.signal});
+        if (state.paused || controller.signal.aborted) return;
+        if (!response.ok) throw new Error("Snapshot unavailable");
+        const snapshot = await response.json();
+        if (state.paused || controller.signal.aborted) return;
+        if (!snapshot || typeof snapshot !== "object" || !Array.isArray(snapshot.sessions)) throw new Error("Invalid snapshot");
+        state.snapshot = snapshot; state.snapshotCaller = caller; state.snapshotCollection = collection; state.selectedLoading = false;
+        const recovered = snapshot.detection_status;
+        if (recovered && ["complete", "queued", "analyzing", "retrying"].includes(recovered.state)
+            && !state.analysisRetries.get(recovered.call_sid)?.pending) state.analysisRetries.delete(recovered.call_sid);
+        render();
+        connection("Connected", "good");
+        banner(snapshot.enabled ? "" : "Live transcription is disabled on the server.");
+      } catch (error) {
+        if (state.paused || state.refreshRequested) return;
+        connection(state.snapshot ? "Reconnecting" : "Server unavailable", "bad");
+        banner(state.snapshot
+          ? "The server could not be reached. Showing the last update; reconnecting automatically."
+          : "The server could not be reached. Retrying automatically.", "bad");
+      } finally {
+        clearTimeout(timeout);
+        state.polling = false;
+        if (state.controller === controller) state.controller = null;
+        if (!state.paused) state.timer = setTimeout(poll, state.refreshRequested ? 0 : 1000);
+        state.refreshRequested = false;
+      }
+    }
+    window.DashboardCalls = {openCall: chooseCall, fetchHistory};
+    $("analysis-retry").addEventListener("click", retryAnalysis);
+    $("history-load-more").addEventListener("click", loadOlderCalls);
+    for (const page of ["calls", "contacts", "agents"]) {
+      const nav = $("nav-" + page);
+      if (nav) nav.addEventListener("click", () => page === "calls" ? backToCalls() : showPage(page));
+    }
+    for (const id of ["team-brand", "team-brand-mobile", "team-footer"]) {
+      $(id).addEventListener("click", event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        showPage("team");
+      });
+    }
+    for (const name of ["recent", "voicemail"]) {
+      $("tab-" + name).addEventListener("click", () => showCollection(name));
+      $("tab-" + name).addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        showCollection(event.key === "Home" ? "recent" : event.key === "End" ? "voicemail"
+          : name === "recent" ? "voicemail" : "recent");
+      });
+    }
+    for (const [id, action] of [["breadcrumb-calls", backToCalls], ["breadcrumb-caller", showCallerCalls]]) {
+      $(id).addEventListener("click", event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        action();
+      });
+    }
+    $("audio-return").addEventListener("click", () => chooseCall(state.audioCall));
+    $("audio-close").addEventListener("click", dismissAudio);
+    $("audio-reopen").addEventListener("click", reopenAudio);
+    $("live-call-open").addEventListener("click", () => chooseCall(state.pendingLive));
+    window.addEventListener("dashboard-contacts-changed", () => {
+      renderCollections();
+      renderNavigation();
+      renderSummary(state.selectedSession);
+    });
+    window.addEventListener("popstate", restoreRoute);
+    window.addEventListener("hashchange", () => {
+      const route = readRoute();
+      if (state.page !== route.page || (route.page === "calls" && (state.collection !== route.collection || state.callerFilter !== route.caller
+          || state.detail !== Boolean(route.call) || (route.call && state.selected !== route.call)))) restoreRoute();
+    });
+    for (const [event, phase] of Object.entries({loadstart: "loading", loadedmetadata: "ready",
+      canplay: "ready", playing: "playing", waiting: "buffering", ended: "ended", error: "error"})) {
+      $("call-audio").addEventListener(event, () => {
+        if (!state.audioUrl) return;
+        state.audioPhase = phase;
+        updateAudioStatus();
+        if (event === "ended" || event === "error") {
+          state.highlightEnabled = false;
+          updatePlaybackHighlight(true);
+          if (event === "ended") state.playbackPinned = null;
+        }
+      });
+    }
+    $("call-audio").addEventListener("play", () => {
+      if (!state.audioUrl) return;
+      if (state.audioDismissed) {
+        $("call-audio").pause();
+        return;
+      }
+      state.playbackPinned = state.audioCall;
+      state.highlightEnabled = true;
+      state.audioPhase = "playing";
+      updateAudioStatus();
+      updatePlaybackHighlight();
+    });
+    $("call-audio").addEventListener("pause", () => {
+      if (!state.audioUrl || $("call-audio").ended || state.audioPhase === "error") return;
+      state.audioPhase = "paused";
+      updateAudioStatus();
+    });
+    $("call-audio").addEventListener("timeupdate", () => updatePlaybackHighlight());
+    for (const event of ["seeking", "seeked"]) {
+      $("call-audio").addEventListener(event, () => {
+        state.highlightEnabled = Boolean(!state.audioDismissed && state.audioUrl && !$("call-audio").ended);
+        if (state.highlightEnabled) state.playbackPinned = state.audioCall;
+        updatePlaybackHighlight();
+      });
+    }
+    window.addEventListener("pagehide", stopPolling);
+    const refreshVisible = () => {
+      if (!document.hidden) refresh();
+    };
+    window.addEventListener("online", refreshVisible);
+    window.addEventListener("focus", refreshVisible);
+    document.addEventListener("visibilitychange", refreshVisible);
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) {
+        state.paused = false;
+        refresh();
+      }
+    });
+    const initialRoute = readRoute();
+    state.page = initialRoute.page;
+    state.collection = initialRoute.collection;
+    state.callerFilter = initialRoute.caller;
+    state.detail = Boolean(initialRoute.call);
+    state.selected = initialRoute.call;
+    renderNavigation();
+    poll();
+  </script>
+  <script src="/assets/dashboard-workspace.js" defer></script>
+  <script src="/assets/dashboard-crm.js" defer></script>
+  <script src="/assets/dashboard-toolbar.js" defer></script>
+  <script src="/assets/dashboard-agents.js" defer></script>
+  <script src="/assets/vendor/twilio-voice-sdk-2.18.5.min.js" defer></script>
+  <script src="/assets/dashboard-browser-audio.js" defer></script>
+  <script src="/assets/dashboard-dialer.js" defer></script>
+  <script src="/assets/workspace-session.js" defer></script>
+</body>
+</html>
